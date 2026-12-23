@@ -61,5 +61,4 @@ def resolve_gesture(args)
 
 	args.state.previous_tap = args.inputs.mouse.key_up.left
 	return { single_tap: true }
-
 end

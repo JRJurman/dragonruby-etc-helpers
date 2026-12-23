@@ -12,7 +12,7 @@ require 'tools/ios_eclair_hook.rb' if GTK.platform?(:macos) && !GTK.production?
 
 require 'app/ui.rb'
 require 'app/navigation.rb'
-require 'app/gestures.rb'
+require 'app/controls.rb'
 
 module Main
 
@@ -24,51 +24,16 @@ module Main
     args.state.lastReadout ||= ""
     args.state.readout ||= ""
 
-    gesture = resolve_gesture(args)
+	  # handle input
+	  controls = resolve_controls(args)
 
-    # handle input
-		if !gesture.empty?
-			puts gesture
-		end
-
-    pressed_select = args.inputs.keyboard.key_up.enter || args.inputs.controller_one.key_up.a || gesture.double_tap
-
-		should_read = pressed_select
+		should_read = controls.confirm
 
     if should_read
       args.state.readout = args.state.textValue
     end
 
-    # args.inputs handles both controller and keyboard
-		pressed_up = args.inputs.key_up.up || gesture.up
-		pressed_down = args.inputs.key_up.down || gesture.down
-		pressed_left = args.inputs.key_up.left || gesture.left
-		pressed_right = args.inputs.key_up.right || gesture.right
-
-    next_element = nil
-    if pressed_up
-      next_element = find_element_in_direction(UI, args.state.selected, :up)
-    end
-    if pressed_down
-      next_element = find_element_in_direction(UI, args.state.selected, :down)
-    end
-    if pressed_left
-      next_element = find_element_in_direction(UI, args.state.selected, :left)
-    end
-    if pressed_right
-      next_element = find_element_in_direction(UI, args.state.selected, :right)
-    end
-
-    # if we aren't holding a mouse button down, but we are moving, then this is a hover
-    # also check that we aren't in the middle of a gesture
-    is_hovering = args.inputs.mouse.moved && !args.inputs.mouse.key_held.left && gesture.empty?
-
-    exploring = gesture.explore || is_hovering
-
-    if exploring
-      next_element = get_element_at_point(UI, args.inputs.mouse)
-    end
-
+    next_element = get_next_selected_element(args, controls, UI)
     if next_element
       args.state.selected = next_element
       args.state.readout = next_element.label

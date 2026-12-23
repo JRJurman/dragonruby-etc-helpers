@@ -32,3 +32,28 @@ def find_element_in_direction(elements, origin_element, direction)
 		# wrap_x, wrap_y
 	)
 end
+
+def get_next_selected_element(args, controls, elements)
+	# if a control is directly navigating to an element, return that element
+	# TODO
+
+	next_element = nil
+	if controls.up
+		next_element = find_element_in_direction(elements, args.state.selected, :up)
+	end
+	if controls.down
+		next_element = find_element_in_direction(elements, args.state.selected, :down)
+	end
+	if controls.left
+		next_element = find_element_in_direction(elements, args.state.selected, :left)
+	end
+	if controls.right
+		next_element = find_element_in_direction(elements, args.state.selected, :right)
+	end
+
+	if controls.exploring
+		next_element = get_element_at_point(elements, args.inputs.mouse)
+	end
+
+	return next_element
+end
