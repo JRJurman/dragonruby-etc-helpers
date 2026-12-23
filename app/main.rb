@@ -13,6 +13,7 @@ require 'tools/ios_eclair_hook.rb' if GTK.platform?(:macos) && !GTK.production?
 require 'app/ui.rb'
 require 'app/navigation.rb'
 require 'app/controls.rb'
+require 'app/cursor.rb'
 
 module Main
 
@@ -59,14 +60,7 @@ module Main
     end
 
     # draw current cursor
-    args.outputs.borders << {
-      x: args.state.selected.x,
-      y: args.state.selected.y,
-      w: 50,
-      h: 50,
-      # anchor_x: 0.5, anchor_y: 0.5,
-      r: 200, g: 0, b: 0,
-    }
+    draw_cursor(args)
 
     # if we have a new message, read it out!
     if args.state.readout != args.state.lastReadout
