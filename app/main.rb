@@ -19,6 +19,7 @@ module Main
 
   def tick args
     # app state
+    args.state.previous_selected ||= UI.first
     args.state.selected ||= UI.first
     args.state.textValue ||= "the brown fox"
 
@@ -36,6 +37,13 @@ module Main
 
     next_element = get_next_selected_element(args, controls, UI)
     if next_element && next_element != args.state.selected
+
+      # if we aren't actively moving the mouse, animate the cursor movement
+      if !controls.exploring
+        args.state.cursor_should_animate = true
+      end
+
+      args.state.previous_selected = args.state.selected
       args.state.selected = next_element
       args.state.readout = next_element.label
     end
