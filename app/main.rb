@@ -34,7 +34,7 @@ module Main
     end
 
     next_element = get_next_selected_element(args, controls, UI)
-    if next_element
+    if next_element && next_element != args.state.selected
       args.state.selected = next_element
       args.state.readout = next_element.label
     end

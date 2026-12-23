@@ -21,6 +21,16 @@ def resolve_controls(args)
 	pressed_left = args.inputs.key_up.left || gestures.left
 	pressed_right = args.inputs.key_up.right || gestures.right
 
+	up_down = 0
+	if pressed_up || pressed_down
+		up_down = pressed_up ? 1 : -1
+	end
+
+	left_right = 0
+	if pressed_left || pressed_right
+		left_right = pressed_left ? -1 : 1
+	end
+
 	# if we aren't holding a mouse button down, but we are moving, then this is a hover
 	# also check that we aren't in the middle of a gesture
 	is_hovering = args.inputs.mouse.moved && !args.inputs.mouse.key_held.left && gestures.empty?
@@ -29,8 +39,10 @@ def resolve_controls(args)
 	return {
 		up: pressed_up,
 		down: pressed_down,
+		up_down: up_down,
 		left: pressed_left,
 		right: pressed_right,
+		left_right: left_right,
 		exploring: is_exploring,
 		confirm: pressed_confirm
 	}

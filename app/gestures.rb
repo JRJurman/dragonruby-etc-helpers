@@ -15,12 +15,9 @@ def resolve_gesture(args)
 		return {}
 	end
 
-	# if this is the first tick where we are touching the screen, ignore
-	if args.inputs.mouse.key_down.left
-		return {}
-	end
+	start = args.inputs.mouse.click || args.inputs.mouse.previous_click
 
-	dt = Kernel.global_tick_count - args.inputs.mouse.previous_click.global_created_at
+	dt = Kernel.global_tick_count - start.global_created_at
 
 	# check if the gesture was quick enough to count as a swipe
 	# (otherwise we'll treat it as an explore-by-touch)
@@ -35,8 +32,8 @@ def resolve_gesture(args)
 		return {}
 	end
 
-	dx = (args.inputs.mouse.x - args.inputs.mouse.previous_click.x)
-	dy = (args.inputs.mouse.y - args.inputs.mouse.previous_click.y)
+	dx = (args.inputs.mouse.x - start.x)
+	dy = (args.inputs.mouse.y - start.y)
 
 	# check if we moved far enough to register as a swipe
 	# (otherwise we'll treat this as a tap)
