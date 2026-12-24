@@ -8,18 +8,77 @@ require 'app/gestures.rb'
 def resolve_controls(args)
 	gestures = resolve_gesture(args)
 
+	# direct navigation (example to be removed)
+	args.state.direct_navigation_map ||= {
+		keyboard: {
+			j: 5,
+			k: 6,
+			l: 7,
+		},
+		controller: {
+			w: 5,
+			n: 6,
+			e: 7,
+		}
+	}
+
+	args.state.control_mapping ||= {
+		up: {
+			keyboard: [:up, :w_scancode],
+			controller: [:up],
+			gesture: [:up],
+		},
+		down: {
+			keyboard: [:down, :s_scancode],
+			controller: [:down],
+			gesture: [:down],
+		},
+		left: {
+			keyboard: [:left, :a_scancode],
+			controller: [:left],
+			gesture: [:left],
+		},
+		right: {
+			keyboard: [:right, :d_scancode],
+			controller: [:right],
+			gesture: [:right],
+		},
+		confirm: {
+			keyboard: [:enter, :space],
+			controller: [:s],
+			gesture: [:double_tap],
+		},
+		direct_navigation: {
+			keyboard: [:j, :k, :l],
+			controller: [:w, :n, :e],
+			gesture: [],
+		},
+	}
+
 	if !gestures.empty?
 		puts gestures
 	end
 
-	pressed_confirm = args.inputs.keyboard.key_up.enter || args.inputs.controller_one.key_up.a || gestures.double_tap
+	mapped_controls = args.state.control_mapping.transform_values do | input_mappings |
+		input_mappings[:keyboard].any? { |key| args.inputs.keyboard.key_up?(key) } ||
+		input_mappings[:controller].any? { |button| args.inputs.controller_one.key_up?(button) } ||
+		input_mappings[:gesture].any? { |gesture| gestures[gesture] }
+	end
+
+	element_id = nil
+	if mapped_controls.direct_navigation
+		# determine what element we need to focus
+		_, element_id = args.state.direct_navigation_map.keyboard.find { |key, id| args.inputs.keyboard.key_up?(key) } ||
+										args.state.direct_navigation_map.controller.find { |button, id| args.inputs.controller_one.key_up?(button) }
+	end
+
+	pressed_confirm = mapped_controls.confirm
 
 	# determine if we pressed / swiped a specific direction
-	# (args.inputs handles both controller and keyboard)
-	pressed_up = args.inputs.key_up.up || gestures.up
-	pressed_down = args.inputs.key_up.down || gestures.down
-	pressed_left = args.inputs.key_up.left || gestures.left
-	pressed_right = args.inputs.key_up.right || gestures.right
+	pressed_up = mapped_controls.up
+	pressed_down = mapped_controls.down
+	pressed_left = mapped_controls.left
+	pressed_right = mapped_controls.right
 
 	up_down = 0
 	if pressed_up || pressed_down
@@ -44,6 +103,7 @@ def resolve_controls(args)
 		right: pressed_right,
 		left_right: left_right,
 		exploring: is_exploring,
-		confirm: pressed_confirm
+		confirm: pressed_confirm,
+		direct_navigation: element_id
 	}
 end

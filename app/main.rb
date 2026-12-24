@@ -22,6 +22,7 @@ module Main
     args.state.previous_selected ||= UI.first
     args.state.selected ||= UI.first
     args.state.textValue ||= "the brown fox"
+    args.state.mode = :game # :game, remapping, ...
 
     args.state.lastReadout ||= ""
     args.state.readout ||= ""

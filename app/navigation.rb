@@ -6,7 +6,10 @@
 
 def get_next_selected_element(args, controls, elements)
 	# if a control is directly navigating to an element, return that element
-	# TODO
+	if controls.direct_navigation
+		direct_element = elements.find { |element| element.id == controls.direct_navigation }
+		return direct_element
+	end
 
 	next_element = nil
 	next_element = Geometry.rect_navigate(
