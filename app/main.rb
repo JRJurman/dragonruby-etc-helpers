@@ -27,18 +27,18 @@ module Main
     args.state.lastReadout ||= ""
     args.state.readout ||= ""
 
+    # mock state for testing confirm
+    args.state.enabled_options ||= {}
+
 	  # handle input
-	  controls = resolve_controls(args)
-
-		should_read = controls.confirm
-
-    if should_read
-      args.state.readout = args.state.textValue
-    end
+	  controls = resolve_controls(args, UI)
 
     next_element = get_next_selected_element(args, controls, UI)
-    if next_element && next_element != args.state.selected
+    should_toggle = nil
 
+    # if next_element is not the currently selected element, navigate to it
+    if next_element && next_element != args.state.selected
+      puts next_element
       # if we aren't actively moving the mouse, animate the cursor movement
       if !controls.exploring
         args.state.cursor_should_animate = true
@@ -49,23 +49,57 @@ module Main
       args.state.readout = next_element.label
     end
 
+    if controls.confirm
+      should_toggle = true
+    end
+
+    if should_toggle
+      args.state.enabled_options[args.state.selected.id] = !args.state.enabled_options[args.state.selected.id]
+      puts args.state.enabled_options
+    end
+
     # draw menu controls
     UI.each do | ui_element |
-      args.outputs.labels << {
-        x: ui_element.x + ui_element.w/2,
-        y: ui_element.y + ui_element.h/2,
-        w: ui_element.w,
-        h: ui_element.h,
-        text: ui_element.label,
-        anchor_x: 0.5, anchor_y: 0.5,
-        size_enum: 6,
-      }
-      args.outputs.borders << {
-        x: ui_element.x,
-        y: ui_element.y,
-        w: ui_element.w,
-        h: ui_element.h,
-      }
+      if args.state.enabled_options[ui_element.id]
+        args.outputs.labels << {
+          x: ui_element.x + ui_element.w/2,
+          y: ui_element.y + ui_element.h/2,
+          w: ui_element.w,
+          h: ui_element.h,
+          text: ui_element.label,
+          anchor_x: 0.5, anchor_y: 0.5,
+          size_enum: 6,
+          r: 255,
+          g: 255,
+          b: 255
+        }
+        args.outputs.sprites << {
+          path: :solid,
+          x: ui_element.x,
+          y: ui_element.y,
+          w: ui_element.w,
+          h: ui_element.h,
+          r: 10,
+          g: 10,
+          b: 10
+        }
+      else
+        args.outputs.labels << {
+          x: ui_element.x + ui_element.w/2,
+          y: ui_element.y + ui_element.h/2,
+          w: ui_element.w,
+          h: ui_element.h,
+          text: ui_element.label,
+          anchor_x: 0.5, anchor_y: 0.5,
+          size_enum: 6,
+        }
+        args.outputs.borders << {
+          x: ui_element.x,
+          y: ui_element.y,
+          w: ui_element.w,
+          h: ui_element.h,
+        }
+      end
     end
 
     # draw current cursor

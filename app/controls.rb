@@ -5,8 +5,16 @@
 
 require 'app/gestures.rb'
 
-def resolve_controls(args)
+def resolve_controls(args, elements)
 	gestures = resolve_gesture(args)
+
+	# options are:
+	# for single_tap - :nothing, :focus_cursor_element, :focus_xor_confirm_cursor_element, :immediately_confirm_cursor_element
+	# for double_tap - :nothing, :confirm_focused_element
+	args.state.tap_options ||= {
+		single_tap: :focus_cursor_element,
+		double_tap: :confirm_focused_element,
+	}
 
 	# direct navigation (example to be removed)
 	args.state.direct_navigation_map ||= {
@@ -46,7 +54,7 @@ def resolve_controls(args)
 		confirm: {
 			keyboard: [:enter, :space],
 			controller: [:s],
-			gesture: [:double_tap],
+			gesture: [],
 		},
 		direct_navigation: {
 			keyboard: [:j, :k, :l],
@@ -95,12 +103,37 @@ def resolve_controls(args)
 	is_hovering = args.inputs.mouse.moved && !args.inputs.mouse.key_held.left && gestures.empty?
 	is_exploring = gestures.explore || is_hovering
 
+	# handle all tap options
+	# for single_tap - :nothing, :focus_cursor_element, :focus_xor_confirm_cursor_element, :immediately_confirm_cursor_element
+
+	if args.state.tap_options.single_tap == :focus_cursor_element && gestures.single_tap
+		is_exploring = true
+	end
+
+	if args.state.tap_options.single_tap == :focus_xor_confirm_cursor_element && gestures.single_tap
+		touch_element = elements.find { |element| args.inputs.mouse.inside_rect?(element) }
+		if args.state.selected == touch_element
+			pressed_confirm = true
+		else
+			is_exploring = true
+		end
+	end
+
+	if args.state.tap_options.single_tap == :immediately_confirm_cursor_element && gestures.single_tap
+		is_exploring = true
+		pressed_confirm = true
+	end
+
+	if args.state.tap_options.double_tap == :confirm_focused_element && gestures.double_tap
+		pressed_confirm = true
+	end
+
 	return {
 		up: pressed_up,
 		down: pressed_down,
-		up_down: up_down,
 		left: pressed_left,
 		right: pressed_right,
+		up_down: up_down,
 		left_right: left_right,
 		exploring: is_exploring,
 		confirm: pressed_confirm,

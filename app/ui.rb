@@ -2,19 +2,19 @@
 
 UI = [
   {
-    id: 1, label: "Read Sample",
+    id: 1, label: "Option One",
     x: 100, y: 1150, w: 500, h: 80
   },
   {
-    id: 2, label: "Prefer Screen Reader",
+    id: 2, label: "Option Two",
     x: 100, y: 1050, w: 500, h: 80
   },
   {
-    id: 3, label: "Screen Reader Only",
+    id: 3, label: "Option Three",
     x: 100, y: 950, w: 500, h: 80
   },
   {
-    id: 4, label: "Synthesizer Only",
+    id: 4, label: "Option Four",
     x: 100, y: 850, w: 500, h: 80
   },
   {

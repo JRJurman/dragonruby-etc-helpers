@@ -52,7 +52,7 @@ def resolve_gesture(args)
 	if args.state.previous_tap
 		tap_dt = args.inputs.mouse.key_up.left.global_created_at - args.state.previous_tap.global_created_at
 		if tap_dt < double_tap_time_threshold
-			return { double_tap: true }
+			return { single_tap: true, double_tap: true }
 		end
 	end
 
