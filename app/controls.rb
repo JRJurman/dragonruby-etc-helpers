@@ -12,7 +12,7 @@ def resolve_controls(args, elements)
 	# for single_tap - :nothing, :focus_cursor_element, :focus_xor_confirm_cursor_element, :immediately_confirm_cursor_element
 	# for double_tap - :nothing, :confirm_focused_element
 	args.state.tap_options ||= {
-		single_tap: :focus_cursor_element,
+		single_tap: :nothing,
 		double_tap: :confirm_focused_element,
 	}
 

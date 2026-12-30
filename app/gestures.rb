@@ -9,6 +9,7 @@ def resolve_gesture(args)
 	swipe_time_threshold = 25
 	swipe_distance_threshold = 50
 	double_tap_time_threshold = 50
+	double_tap_distance_threshold = 50
 
 	# if we aren't holding down or didn't just release, we aren't in a gesture
 	if !args.inputs.mouse.key_held.left && !args.inputs.mouse.key_up.left
@@ -35,9 +36,11 @@ def resolve_gesture(args)
 	dx = (args.inputs.mouse.x - start.x)
 	dy = (args.inputs.mouse.y - start.y)
 
+	tap_dist_max = [dx.abs, dy.abs].max
+
 	# check if we moved far enough to register as a swipe
 	# (otherwise we'll treat this as a tap)
-	if [dx.abs, dy.abs].max > swipe_distance_threshold
+	if tap_dist_max > swipe_distance_threshold
 		# check if we moved more horizontally or vertically
 		if dx.abs > dy.abs
 			return { right: true } if dx > 0
@@ -51,7 +54,10 @@ def resolve_gesture(args)
 	# check if there was a previous tap, and if it was close and recent enough to make this a double tap
 	if args.state.previous_tap
 		tap_dt = args.inputs.mouse.key_up.left.global_created_at - args.state.previous_tap.global_created_at
-		if tap_dt < double_tap_time_threshold
+		tap_distance = Geometry.distance(args.inputs.mouse.key_up.left, args.state.previous_tap)
+
+		if tap_dt < double_tap_time_threshold &&
+			 tap_distance < double_tap_distance_threshold
 			return { single_tap: true, double_tap: true }
 		end
 	end

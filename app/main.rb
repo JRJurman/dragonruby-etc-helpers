@@ -56,6 +56,11 @@ module Main
     if should_toggle
       args.state.enabled_options[args.state.selected.id] = !args.state.enabled_options[args.state.selected.id]
       puts args.state.enabled_options
+      if args.state.enabled_options[args.state.selected.id]
+        args.state.readout = "#{args.state.selected.label} enabled"
+      else
+        args.state.readout = "#{args.state.selected.label} disabled"
+      end
     end
 
     # draw menu controls
