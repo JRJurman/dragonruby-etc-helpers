@@ -19,13 +19,16 @@ module Main
 
   def tick args
     # app state
-    args.state.previous_selected ||= UI.first
     args.state.selected ||= UI.first
     args.state.textValue ||= "the brown fox"
     args.state.mode = :game # :game, remapping, ...
 
     args.state.lastReadout ||= ""
     args.state.readout ||= ""
+
+    args.state.routines ||= []
+    args.state.routines.each { |r| r.resume }
+		args.state.routines.select! { |r| r.alive? }
 
     # mock state for testing confirm
     args.state.enabled_options ||= {}
@@ -38,13 +41,10 @@ module Main
 
     # if next_element is not the currently selected element, navigate to it
     if next_element && next_element != args.state.selected
-      puts next_element
       # if we aren't actively moving the mouse, animate the cursor movement
-      if !controls.exploring
-        args.state.cursor_should_animate = true
-      end
+      args.state.cursor_should_animate = !controls.exploring
+      puts args.state.cursor_should_animate
 
-      args.state.previous_selected = args.state.selected
       args.state.selected = next_element
       args.state.readout = next_element.label
     end

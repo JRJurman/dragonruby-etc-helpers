@@ -2,18 +2,16 @@
 # this file is for drawing a fat border around whatever element is selected
 ###############################################################################
 
+require 'app/animation.rb'
+
 def draw_cursor(args)
-  args.state.clock ||= 0
-  if args.state.cursor_should_animate
-    args.state.clock = 0
-    args.state.cursor_should_animate = false
-  end
-  smooth_percent = Easing.smooth_start(
-    start_at: 0,
-    end_at: 6,
-    tick_count: args.state.clock,
-    power: 5
-  )
+  args.state.cursor ||= {
+    id: args.state.selected.id,
+    x: args.state.selected.x,
+    y: args.state.selected.y,
+    h: args.state.selected.h,
+    w: args.state.selected.w
+  }
 
 	cursor_gap = 3
   cursor_width = 6
@@ -23,16 +21,28 @@ def draw_cursor(args)
     return
   end
 
+  # if the cursor is pointing to a different element id, update & animate it
+  if args.state.selected.id != args.state.cursor.id
+    animation_speed = 6
+    if !args.state.cursor_should_animate
+      animation_speed = 1
+    end
+
+    async(args) do animate(args.state.cursor, :x, args.state.selected.x, animation_speed, easing: :smooth_start, power: 5) end
+    async(args) do animate(args.state.cursor, :y, args.state.selected.y, animation_speed, easing: :smooth_start, power: 5) end
+    async(args) do animate(args.state.cursor, :w, args.state.selected.w, animation_speed, easing: :smooth_start, power: 5) end
+    async(args) do animate(args.state.cursor, :h, args.state.selected.h, animation_speed, easing: :smooth_start, power: 5) end
+
+    args.state.cursor.id = args.state.selected.id
+  end
+
 	# todo - make configurable
   cursor_color = { r: 84, g: 107, b: 207 }
 
-  prev = args.state.previous_selected
-  new = args.state.selected
-
-  y = (prev.y * (1 - smooth_percent)) + (new.y * smooth_percent)
-  x = (prev.x * (1 - smooth_percent)) + (new.x * smooth_percent)
-  w = (prev.w * (1 - smooth_percent)) + (new.w * smooth_percent)
-  h = (prev.h * (1 - smooth_percent)) + (new.h * smooth_percent)
+  y = args.state.cursor.y
+  x = args.state.cursor.x
+  w = args.state.cursor.w
+  h = args.state.cursor.h
 
   # top edge
   args.outputs.sprites << {
@@ -73,10 +83,4 @@ def draw_cursor(args)
     path: :solid,
     **cursor_color
   }
-
-  # update clock for cursor animation
-  args.state.clock += 1
-  # if args.state.clock > 60
-  #   args.state.clock = 0
-  # end
 end
