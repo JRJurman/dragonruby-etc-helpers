@@ -29,4 +29,8 @@ UI = [
     id: 7, label: "Fast",
     x: 450, y: 750, w: 150, h: 80
   },
+  {
+    label: "readout",
+    x: 100, y: 200, w: 500, h: 200
+  }
 ]

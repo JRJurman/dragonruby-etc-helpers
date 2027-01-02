@@ -7,3 +7,4 @@ These are intended to copied into the `/mygame` directory of a pro licensed copy
 It is the culmination of several projects:
 - https://github.com/JRJurman/dragonruby-eclair-template
 - https://github.com/JRJurman/dragonruby-fibers-and-animations
+- https://github.com/JRJurman/dragonruby-text-scaling-and-wrapping
